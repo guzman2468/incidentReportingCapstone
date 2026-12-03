@@ -183,3 +183,8 @@ As of this point, all CORE features of the app are implemented. Anything else th
 The app is deployed on Azure, but will be shut off until demo day to prevent unneeded charges on compute. Please use the setup steps described in the 11-10 release notes to local test.
 
 Please use the **main** branch to view the working version of the project up until this point.
+
+## Release Notes (12-5-2026)
+No updates to functionality, everything is the same as the release notes for 11-25-2026.
+
+Please use the **main** branch to view the working version of the project up until this point.

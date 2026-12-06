@@ -80,11 +80,30 @@ const getIncidentStatusColors = (status) => {
   );
 };
 
+const formatProperName = (value) =>
+  String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) =>
+      word
+        .split("-")
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("-"),
+    )
+    .join(" ");
+
+const formatDescription = (value) => {
+  const description = String(value ?? "").trim();
+  if (!description) return "Not provided";
+  return description.charAt(0).toUpperCase() + description.slice(1);
+};
+
 const formatAssignmentLabel = (name, description) => {
-  const assignmentName = String(name ?? "").trim();
+  const assignmentName = formatProperName(name);
   if (!assignmentName) return "NOT ASSIGNED";
 
-  const assignmentDescription = String(description ?? "").trim();
+  const assignmentDescription = formatDescription(description);
   return assignmentDescription
     ? `${assignmentName}: ${assignmentDescription}`
     : assignmentName;
@@ -518,8 +537,31 @@ const generateIncidentReport = async () => {
   y = addReportField(
     doc,
     "ASSIGNED AID PROVIDER",
-    document.getElementById("aidProvider")?.selectedOptions[0]?.textContent ||
-      "NOT ASSIGNED",
+    formatProperName(selectedIncident?.assigned_provider_name) || "NOT ASSIGNED",
+    margin,
+    y,
+    contentWidth,
+  );
+  y = addReportField(
+    doc,
+    "AID PROVIDER DESCRIPTION",
+    formatDescription(selectedIncident?.assigned_provider_description),
+    margin,
+    y,
+    contentWidth,
+  );
+  y = addReportField(
+    doc,
+    "ASSIGNED AID PROVIDER TEAM",
+    formatProperName(selectedIncident?.assigned_team_name) || "NOT ASSIGNED",
+    margin,
+    y,
+    contentWidth,
+  );
+  y = addReportField(
+    doc,
+    "AID PROVIDER TEAM DESCRIPTION",
+    formatDescription(selectedIncident?.assigned_team_description),
     margin,
     y,
     contentWidth,

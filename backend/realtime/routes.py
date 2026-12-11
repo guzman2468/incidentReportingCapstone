@@ -65,9 +65,13 @@ async def incident_realtime(websocket: WebSocket) -> None:
 
     try:
         while True:
-            await websocket.receive()
+            message = await websocket.receive()
+
+            if message["type"] == "websocket.disconnect":
+                break
     except WebSocketDisconnect:
-        connection_manager.disconnect(websocket)
+        pass
     except Exception:
-        connection_manager.disconnect(websocket)
         raise
+    finally:
+        connection_manager.disconnect(websocket)

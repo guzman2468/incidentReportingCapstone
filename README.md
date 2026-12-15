@@ -188,3 +188,8 @@ Please use the **main** branch to view the working version of the project up unt
 No updates to functionality, everything is the same as the release notes for 11-25-2026.
 
 Please use the **main** branch to view the working version of the project up until this point.
+
+## Release Notes (12-18-2026)
+No updates to functionality, everything is the same as the release notes for 11-25-2026. We did however add the documentation using Doxygen for the backend and JSDoc for the frontend. This can be accessed through the **Deployments** tab on the landing page for the repo. From there look for the latest deployment link. Alternatively, you can try this link as well https://guzman2468.github.io/incidentReportingCapstone/
+
+Please use the **main** branch to view the final state of the project.

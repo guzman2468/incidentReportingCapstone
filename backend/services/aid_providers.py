@@ -1,4 +1,7 @@
-"""Business logic for aid providers, teams, and provider accounts."""
+"""@file backend/services/aid_providers.py
+@package backend.services.aid_providers
+Database operations for providers, provider teams, and team-member account assignment.
+"""
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -10,6 +13,8 @@ from backend.schemas.aid_providers import (
     AidProviderTeamMemberAccountCreate,
 )
 
+## @var ACTIVE_PROVIDERS_QUERY
+## Retrieves active providers data used by the backend incident workflow.
 ACTIVE_PROVIDERS_QUERY = text(
     """
     SELECT id, name, description
@@ -19,6 +24,8 @@ ACTIVE_PROVIDERS_QUERY = text(
     """
 )
 
+## @var ACTIVE_TEAMS_QUERY
+## Retrieves active teams data used by the backend incident workflow.
 ACTIVE_TEAMS_QUERY = text(
     """
     SELECT id, name, description
@@ -29,6 +36,8 @@ ACTIVE_TEAMS_QUERY = text(
     """
 )
 
+## @var CREATE_PROVIDER_QUERY
+## Inserts or creates provider data used by the backend incident workflow.
 CREATE_PROVIDER_QUERY = text(
     """
     INSERT INTO public.aid_providers (name, description)
@@ -36,6 +45,8 @@ CREATE_PROVIDER_QUERY = text(
     """
 )
 
+## @var CREATE_TEAM_QUERY
+## Inserts or creates team data used by the backend incident workflow.
 CREATE_TEAM_QUERY = text(
     """
     INSERT INTO public.aid_provider_teams (aid_provider_id, name, description)
@@ -46,6 +57,8 @@ CREATE_TEAM_QUERY = text(
     """
 )
 
+## @var CREATE_TEAM_MEMBER_QUERY
+## Inserts or creates team member data used by the backend incident workflow.
 CREATE_TEAM_MEMBER_QUERY = text(
     """
     INSERT INTO public.users (
@@ -59,6 +72,8 @@ CREATE_TEAM_MEMBER_QUERY = text(
     """
 )
 
+## @var GET_CREATED_TEAM_MEMBER_ID_QUERY
+## Retrieves created team member id data used by the backend incident workflow.
 GET_CREATED_TEAM_MEMBER_ID_QUERY = text(
     """
     SELECT id
@@ -67,6 +82,8 @@ GET_CREATED_TEAM_MEMBER_ID_QUERY = text(
     """
 )
 
+## @var ASSIGN_TEAM_MEMBER_QUERY
+## Assigns team member data used by the backend incident workflow.
 ASSIGN_TEAM_MEMBER_QUERY = text(
     """
     INSERT INTO public.team_members (team_id, user_id)
@@ -80,17 +97,31 @@ ASSIGN_TEAM_MEMBER_QUERY = text(
 
 
 class InvalidAidProviderAssignment(Exception):
-    """Raised when a team member is assigned to an invalid provider/team."""
+    """
+    @class InvalidAidProviderAssignment
+    Raised when a team member is assigned to an invalid provider/team.
+    """
 
 
 def get_active_aid_providers(db: Session) -> list[dict[str, object]]:
-    """Return active aid providers for account provisioning."""
+    """
+    Return active aid providers for account provisioning.
+    @param db Active SQLAlchemy database session.
+
+    @return Active provider records containing IDs, names, and descriptions.
+    """
     rows = db.execute(ACTIVE_PROVIDERS_QUERY).mappings().all()
     return [dict(row) for row in rows]
 
 
 def get_active_aid_provider_teams(db: Session, aid_provider_id: str) -> list[dict[str, object]]:
-    """Return active teams belonging to a selected aid provider."""
+    """
+    Return active teams belonging to a selected aid provider.
+    @param db Active SQLAlchemy database session.
+    @param aid_provider_id Identifier of the aid provider.
+
+    @return Active team records belonging to the selected provider.
+    """
     rows = db.execute(
         ACTIVE_TEAMS_QUERY,
         {"aid_provider_id": aid_provider_id},
@@ -102,7 +133,13 @@ def create_aid_provider(
     db: Session,
     provider_data: AidProviderCreate,
 ) -> dict[str, bool]:
-    """Create an aid provider organization without creating a user account."""
+    """
+    Create an aid provider organization without creating a user account.
+    @param db Active SQLAlchemy database session.
+    @param provider_data Validated aid provider fields.
+
+    @return A success mapping after the provider is committed.
+    """
     try:
         db.execute(
             CREATE_PROVIDER_QUERY,
@@ -127,7 +164,13 @@ def create_aid_provider_team(
     db: Session,
     team_data: AidProviderTeamCreate,
 ) -> dict[str, bool]:
-    """Create a team grouping under an active aid provider."""
+    """
+    Create a team grouping under an active aid provider.
+    @param db Active SQLAlchemy database session.
+    @param team_data Validated aid provider team fields.
+
+    @return A success mapping after the team is committed.
+    """
     try:
         team_insert = db.execute(
             CREATE_TEAM_QUERY,
@@ -153,7 +196,13 @@ def create_aid_provider_team_member_account(
     db: Session,
     account_data: AidProviderTeamMemberAccountCreate,
 ) -> dict[str, str]:
-    """Create a team member and assign them to a team under the selected provider."""
+    """
+    Create a team member and assign them to a team under the selected provider.
+    @param db Active SQLAlchemy database session.
+    @param account_data Validated team member account and assignment fields.
+
+    @return A mapping containing the new team member email.
+    """
     try:
         db.execute(
             CREATE_TEAM_MEMBER_QUERY,

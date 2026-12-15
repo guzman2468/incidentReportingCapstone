@@ -1,4 +1,7 @@
-"""Publish unpublished incident outbox rows to Kafka."""
+"""@file backend/kafka/incident_event_outbox_publisher.py
+@package backend.kafka.incident_event_outbox_publisher
+Queries and publishing logic for retrying unpublished incident outbox rows.
+"""
 
 from collections.abc import Mapping
 from typing import Any
@@ -9,6 +12,8 @@ from sqlalchemy.orm import Session
 from backend.kafka.incident_event_producer import IncidentEventProducer
 
 
+## @var GET_UNPUBLISHED_INCIDENT_EVENTS_QUERY
+## Retrieves unpublished incident events data used by the backend incident workflow.
 GET_UNPUBLISHED_INCIDENT_EVENTS_QUERY = text(
     """
     SELECT
@@ -26,6 +31,8 @@ GET_UNPUBLISHED_INCIDENT_EVENTS_QUERY = text(
     """
 )
 
+## @var MARK_INCIDENT_EVENT_ATTEMPTED_QUERY
+## Marks incident event attempted data used by the backend incident workflow.
 MARK_INCIDENT_EVENT_ATTEMPTED_QUERY = text(
     """
     UPDATE public.incident_events
@@ -36,6 +43,8 @@ MARK_INCIDENT_EVENT_ATTEMPTED_QUERY = text(
     """
 )
 
+## @var MARK_INCIDENT_EVENT_PUBLISHED_QUERY
+## Marks incident event published data used by the backend incident workflow.
 MARK_INCIDENT_EVENT_PUBLISHED_QUERY = text(
     """
     UPDATE public.incident_events
@@ -46,6 +55,8 @@ MARK_INCIDENT_EVENT_PUBLISHED_QUERY = text(
     """
 )
 
+## @var RECORD_INCIDENT_EVENT_PUBLISH_ERROR_QUERY
+## Records incident event publish error data used by the backend incident workflow.
 RECORD_INCIDENT_EVENT_PUBLISH_ERROR_QUERY = text(
     """
     UPDATE public.incident_events
@@ -60,7 +71,13 @@ def get_unpublished_incident_events(
     db: Session,
     batch_size: int = 100,
 ) -> list[Mapping[str, Any]]:
-    """Return the next unpublished outbox rows in occurrence order."""
+    """
+    Return the next unpublished outbox rows in occurrence order.
+    @param db Active SQLAlchemy database session.
+    @param batch_size Maximum number of database rows to process.
+
+    @return The next unpublished outbox rows ordered for delivery to Kafka.
+    """
 
     return db.execute(
         GET_UNPUBLISHED_INCIDENT_EVENTS_QUERY,
@@ -73,7 +90,14 @@ def publish_unpublished_incident_events(
     producer: IncidentEventProducer,
     batch_size: int = 100,
 ) -> int:
-    """Publish one batch of outbox events and return the success count."""
+    """
+    Publish one batch of outbox events and return the success count.
+    @param db Active SQLAlchemy database session.
+    @param producer Kafka producer used to publish the event.
+    @param batch_size Maximum number of database rows to process.
+
+    @return The number of events successfully published and marked as published.
+    """
 
     events = get_unpublished_incident_events(db, batch_size)
     published_count = 0

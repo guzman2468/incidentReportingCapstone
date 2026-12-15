@@ -1,3 +1,8 @@
+"""@file backend/tests/test_incident_services.py
+@package backend.tests.test_incident_services
+Unit tests for incident persistence, assignment, notes, status, and cancellation logic.
+"""
+
 from datetime import UTC, datetime
 from unittest.mock import MagicMock
 from uuid import uuid4

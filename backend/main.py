@@ -1,3 +1,8 @@
+"""@file backend/main.py
+@package backend.main
+FastAPI application wiring, static frontend serving, database diagnostics, and Kafka workers.
+"""
+
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -33,7 +38,13 @@ async def _wait_for_stop_or_timeout(
     stop_event: asyncio.Event,
     timeout_seconds: float,
 ) -> None:
-    """Wait for shutdown or continue after the publisher interval expires."""
+    """
+    Wait for shutdown or continue after the publisher interval expires.
+    @param stop_event Asyncio event used to request worker shutdown.
+    @param timeout_seconds Maximum wait duration in seconds.
+
+    @return None.
+    """
 
     try:
         await asyncio.wait_for(
@@ -45,7 +56,12 @@ async def _wait_for_stop_or_timeout(
 
 
 def _publish_outbox_batch(producer: IncidentEventProducer) -> int:
-    """Publish one outbox batch using a session owned by this worker thread."""
+    """
+    Publish one outbox batch using a session owned by this worker thread.
+    @param producer Kafka producer used to publish the event.
+
+    @return The number of outbox events published during this batch.
+    """
 
     with SessionLocal() as db:
         return publish_unpublished_incident_events(db, producer)
@@ -55,7 +71,13 @@ async def _run_outbox_publisher(
     producer: IncidentEventProducer,
     stop_event: asyncio.Event,
 ) -> None:
-    """Continuously publish committed incident events from the outbox."""
+    """
+    Continuously publish committed incident events from the outbox.
+    @param producer Kafka producer used to publish the event.
+    @param stop_event Asyncio event used to request worker shutdown.
+
+    @return None.
+    """
 
     while not stop_event.is_set():
         try:
@@ -70,7 +92,13 @@ async def _run_incident_consumer(
     event_router: object,
     stop_event: asyncio.Event,
 ) -> None:
-    """Run the Kafka consumer and retry if Kafka temporarily is unavailable."""
+    """
+    Run the Kafka consumer and retry if Kafka temporarily is unavailable.
+    @param event_router Object that routes consumed events to clients.
+    @param stop_event Asyncio event used to request worker shutdown.
+
+    @return None.
+    """
 
     while not stop_event.is_set():
         try:
@@ -82,13 +110,18 @@ async def _run_incident_consumer(
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Start and stop Kafka background resources with the FastAPI app."""
+    """
+    Start and stop Kafka background resources with the FastAPI app.
+    @param _app FastAPI application instance managed by the lifespan context.
+
+    @return None.
+    """
 
     producer = IncidentEventProducer()
     stop_event = asyncio.Event()
 
     # this task is in charge of pulling rows from incident_events that have not been pushied to the Kafka topic
-    # it will run every second, and will take in batches of up to 100 rows 
+    # it will run every second, and will take in batches of up to 100 rows
     # that have not been published to the kafka topic
     outbox_publisher_task = asyncio.create_task(
         _run_outbox_publisher(producer, stop_event)
@@ -124,6 +157,8 @@ app.include_router(users_router)
 app.include_router(aid_providers_router)
 app.include_router(incidents_router)
 app.include_router(realtime_router)
+## @var FRONTEND_DIR
+## Filesystem directory containing the statically served frontend pages.
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend" / "pages"
 
 app.middleware("http")(protect_role_pages)
@@ -131,12 +166,23 @@ app.middleware("http")(protect_role_pages)
 
 @app.get("/")
 def home():
+    """
+    Return the frontend login page for the root application URL.
+
+    @return FileResponse: The login page HTML file.
+    """
     return FileResponse(FRONTEND_DIR / "login.html")
 
 
 @app.get("/db-test")
 @limiter.limit(RATE_LIMIT_DIAGNOSTIC)
 def database_test(request: Request):
+    """
+    Check database connectivity for the diagnostic endpoint.
+    @param request FastAPI request used by the rate limiter.
+
+    @return A status dictionary containing the connected database name.
+    """
     with engine.connect() as connection:
         result = connection.execute(
             text("SELECT current_database()")
@@ -150,6 +196,11 @@ def database_test(request: Request):
 
 @app.get("/login")
 def home():
+    """
+    Return the frontend login page for the explicit login URL.
+
+    @return FileResponse: The login page HTML file.
+    """
     return FileResponse(FRONTEND_DIR / "login.html")
 
 

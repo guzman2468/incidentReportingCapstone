@@ -1,3 +1,8 @@
+"""@file backend/services/incidents.py
+@package backend.services.incidents
+Database queries and state-transition logic for the complete incident workflow.
+"""
+
 import math
 import re
 from uuid import uuid4
@@ -18,8 +23,12 @@ from backend.kafka.incident_event_schemas import (
 )
 from backend.schemas.incidents import IncidentCreate, IncidentReporterUpdate
 
+## @var INCIDENT_REFERENCE_PATTERN
+## Validates the human-readable five-digit incident reference format.
 INCIDENT_REFERENCE_PATTERN = re.compile(r"INC-(\d{5})", re.IGNORECASE)
 
+## @var GET_ACTIVE_REPORTER_ID_QUERY
+## Retrieves active reporter id data used by the backend incident workflow.
 GET_ACTIVE_REPORTER_ID_QUERY = text(
     """
     SELECT id
@@ -30,6 +39,8 @@ GET_ACTIVE_REPORTER_ID_QUERY = text(
     """
 )
 
+## @var CREATE_INCIDENT_QUERY
+## Inserts or creates incident data used by the backend incident workflow.
 CREATE_INCIDENT_QUERY = text(
     """
     INSERT INTO public.incidents (
@@ -51,6 +62,8 @@ CREATE_INCIDENT_QUERY = text(
     """
 )
 
+## @var GET_CREATED_INCIDENT_IDENTITY_QUERY
+## Retrieves created incident identity data used by the backend incident workflow.
 GET_CREATED_INCIDENT_IDENTITY_QUERY = text(
     """
     SELECT
@@ -66,6 +79,8 @@ GET_CREATED_INCIDENT_IDENTITY_QUERY = text(
     """
 )
 
+## @var GET_REPORTER_INCIDENTS_QUERY
+## Retrieves reporter incidents data used by the backend incident workflow.
 GET_REPORTER_INCIDENTS_QUERY = text(
     """
     SELECT
@@ -100,6 +115,8 @@ GET_REPORTER_INCIDENTS_QUERY = text(
     """
 )
 
+## @var GET_REPORTER_INCIDENT_QUERY
+## Retrieves reporter incident data used by the backend incident workflow.
 GET_REPORTER_INCIDENT_QUERY = text(
     """
     SELECT
@@ -134,6 +151,8 @@ GET_REPORTER_INCIDENT_QUERY = text(
     """
 )
 
+## @var GET_REPORTER_CANCELLATION_CONTEXT_QUERY
+## Retrieves reporter cancellation context data used by the backend incident workflow.
 GET_REPORTER_CANCELLATION_CONTEXT_QUERY = text(
     """
     SELECT incidents.id, incidents.status
@@ -148,6 +167,8 @@ GET_REPORTER_CANCELLATION_CONTEXT_QUERY = text(
     """
 )
 
+## @var CANCEL_REPORTER_INCIDENT_QUERY
+## Cancels reporter incident data used by the backend incident workflow.
 CANCEL_REPORTER_INCIDENT_QUERY = text(
     """
     UPDATE public.incidents
@@ -159,6 +180,8 @@ CANCEL_REPORTER_INCIDENT_QUERY = text(
     """
 )
 
+## @var GET_ASSIGNER_INCIDENTS_QUERY
+## Retrieves assigner incidents data used by the backend incident workflow.
 GET_ASSIGNER_INCIDENTS_QUERY = text(
     """
     SELECT
@@ -190,6 +213,8 @@ GET_ASSIGNER_INCIDENTS_QUERY = text(
     """
 )
 
+## @var GET_ASSIGNER_INCIDENT_QUERY
+## Retrieves assigner incident data used by the backend incident workflow.
 GET_ASSIGNER_INCIDENT_QUERY = text(
     """
     SELECT
@@ -221,6 +246,8 @@ GET_ASSIGNER_INCIDENT_QUERY = text(
     """
 )
 
+## @var GET_NEARBY_INCIDENTS_QUERY
+## Retrieves nearby incidents data used by the backend incident workflow.
 GET_NEARBY_INCIDENTS_QUERY = text(
     """
     WITH coordinate_parts AS (
@@ -270,6 +297,8 @@ GET_NEARBY_INCIDENTS_QUERY = text(
     """
 )
 
+## @var GET_ASSIGNED_INCIDENTS_QUERY
+## Retrieves assigned incidents data used by the backend incident workflow.
 GET_ASSIGNED_INCIDENTS_QUERY = text(
     """
     SELECT DISTINCT
@@ -307,6 +336,8 @@ GET_ASSIGNED_INCIDENTS_QUERY = text(
     """
 )
 
+## @var GET_ASSIGNED_INCIDENT_QUERY
+## Retrieves assigned incident data used by the backend incident workflow.
 GET_ASSIGNED_INCIDENT_QUERY = text(
     """
     SELECT DISTINCT
@@ -344,6 +375,8 @@ GET_ASSIGNED_INCIDENT_QUERY = text(
     """
 )
 
+## @var ASSIGN_INCIDENT_QUERY
+## Assigns incident data used by the backend incident workflow.
 ASSIGN_INCIDENT_QUERY = text(
     """
     UPDATE public.incidents
@@ -367,6 +400,8 @@ ASSIGN_INCIDENT_QUERY = text(
     """
 )
 
+## @var UPDATE_ASSIGNED_INCIDENT_STATUS_QUERY
+## Updates assigned incident status data used by the backend incident workflow.
 UPDATE_ASSIGNED_INCIDENT_STATUS_QUERY = text(
     """
     UPDATE public.incidents
@@ -386,6 +421,8 @@ UPDATE_ASSIGNED_INCIDENT_STATUS_QUERY = text(
     """
 )
 
+## @var UPDATE_REPORTER_INCIDENT_QUERY
+## Updates reporter incident data used by the backend incident workflow.
 UPDATE_REPORTER_INCIDENT_QUERY = text(
     """
     UPDATE public.incidents
@@ -405,6 +442,8 @@ UPDATE_REPORTER_INCIDENT_QUERY = text(
     """
 )
 
+## @var GET_REPORTER_INCIDENT_UPDATE_CONTEXT_QUERY
+## Retrieves reporter incident update context data used by the backend incident workflow.
 GET_REPORTER_INCIDENT_UPDATE_CONTEXT_QUERY = text(
     """
     SELECT incidents.id, incidents.status
@@ -418,6 +457,8 @@ GET_REPORTER_INCIDENT_UPDATE_CONTEXT_QUERY = text(
     """
 )
 
+## @var UPDATE_STARTED_AT_QUERY
+## Updates started at data used by the backend incident workflow.
 UPDATE_STARTED_AT_QUERY = text(
     """
     UPDATE public.incidents
@@ -427,6 +468,8 @@ UPDATE_STARTED_AT_QUERY = text(
     """
 )
 
+## @var UPDATE_RESOLVED_AT_QUERY
+## Updates resolved at data used by the backend incident workflow.
 UPDATE_RESOLVED_AT_QUERY = text(
     """
     UPDATE public.incidents
@@ -436,6 +479,8 @@ UPDATE_RESOLVED_AT_QUERY = text(
     """
 )
 
+## @var UPDATE_CLOSED_AT_QUERY
+## Updates closed at data used by the backend incident workflow.
 UPDATE_CLOSED_AT_QUERY = text(
     """
     UPDATE public.incidents
@@ -445,6 +490,8 @@ UPDATE_CLOSED_AT_QUERY = text(
     """
 )
 
+## @var UPDATE_CANCELLED_AT_QUERY
+## Updates cancelled at data used by the backend incident workflow.
 UPDATE_CANCELLED_AT_QUERY = text(
     """
     UPDATE public.incidents
@@ -454,6 +501,8 @@ UPDATE_CANCELLED_AT_QUERY = text(
     """
 )
 
+## @var GET_CURRENT_ASSIGNER_ID_QUERY
+## Retrieves current assigner id data used by the backend incident workflow.
 GET_CURRENT_ASSIGNER_ID_QUERY = text(
     """
     SELECT id
@@ -464,6 +513,8 @@ GET_CURRENT_ASSIGNER_ID_QUERY = text(
     """
 )
 
+## @var GET_INCIDENT_ASSIGNMENT_CONTEXT_QUERY
+## Retrieves incident assignment context data used by the backend incident workflow.
 GET_INCIDENT_ASSIGNMENT_CONTEXT_QUERY = text(
     """
     SELECT
@@ -478,6 +529,8 @@ GET_INCIDENT_ASSIGNMENT_CONTEXT_QUERY = text(
     """
 )
 
+## @var GET_ASSIGNED_INCIDENT_STATUS_CONTEXT_QUERY
+## Retrieves assigned incident status context data used by the backend incident workflow.
 GET_ASSIGNED_INCIDENT_STATUS_CONTEXT_QUERY = text(
     """
     SELECT
@@ -497,6 +550,8 @@ GET_ASSIGNED_INCIDENT_STATUS_CONTEXT_QUERY = text(
     """
 )
 
+## @var GET_INCIDENT_NOTES_QUERY
+## Retrieves incident notes data used by the backend incident workflow.
 GET_INCIDENT_NOTES_QUERY = text(
     """
     SELECT
@@ -513,6 +568,8 @@ GET_INCIDENT_NOTES_QUERY = text(
     """
 )
 
+## @var GET_NOTE_ACTOR_AND_INCIDENT_QUERY
+## Retrieves note actor and incident data used by the backend incident workflow.
 GET_NOTE_ACTOR_AND_INCIDENT_QUERY = text(
     """
     SELECT
@@ -540,6 +597,8 @@ GET_NOTE_ACTOR_AND_INCIDENT_QUERY = text(
     """
 )
 
+## @var CREATE_INCIDENT_NOTE_QUERY
+## Inserts or creates incident note data used by the backend incident workflow.
 CREATE_INCIDENT_NOTE_QUERY = text(
     """
     INSERT INTO public.incident_notes (id, incident_id, author_id, note)
@@ -547,6 +606,8 @@ CREATE_INCIDENT_NOTE_QUERY = text(
     """
 )
 
+## @var GET_CREATED_INCIDENT_NOTE_QUERY
+## Retrieves created incident note data used by the backend incident workflow.
 GET_CREATED_INCIDENT_NOTE_QUERY = text(
     """
     SELECT id, created_at
@@ -555,6 +616,8 @@ GET_CREATED_INCIDENT_NOTE_QUERY = text(
     """
 )
 
+## @var UPDATE_INCIDENT_NOTE_ACTIVITY_QUERY
+## Updates incident note activity data used by the backend incident workflow.
 UPDATE_INCIDENT_NOTE_ACTIVITY_QUERY = text(
     """
     UPDATE public.incidents
@@ -568,7 +631,13 @@ def _attach_notes(
     db: Session,
     rows: list[dict[str, object]],
 ) -> list[dict[str, object]]:
-    """Attach persisted notes to selected incident detail responses."""
+    """
+    Attach persisted notes to selected incident detail responses.
+    @param db Active SQLAlchemy database session.
+    @param rows Value supplied for rows.
+
+    @return Incident records with their persisted stakeholder notes attached.
+    """
 
     for row in rows:
         row["notes"] = [
@@ -587,7 +656,15 @@ def add_incident_note(
     incident_reference: str,
     note: str,
 ) -> dict[str, object] | None:
-    """Persist a note and its outbox event for an incident stakeholder."""
+    """
+    Persist a note and its outbox event for an incident stakeholder.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+    @param note Value supplied for note.
+
+    @return The newly persisted incident note.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:
@@ -660,7 +737,14 @@ def get_incident_notes(
     email: str,
     incident_reference: str,
 ) -> list[dict[str, object]] | None:
-    """Return persisted notes when the authenticated user is a stakeholder."""
+    """
+    Return persisted notes when the authenticated user is a stakeholder.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+
+    @return Stakeholder-visible notes, or ``None`` when the incident is unavailable.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:
@@ -685,26 +769,46 @@ def get_incident_notes(
     ]
 
 class ReporterNotFound(Exception):
-    """Raised when the authenticated reporter no longer has an active account."""
+    """
+    @class ReporterNotFound
+    Raised when the authenticated reporter no longer has an active account.
+    """
 
 
 class InvalidIncidentAssignment(Exception):
-    """Raised when an incident cannot be assigned to the selected team."""
+    """
+    @class InvalidIncidentAssignment
+    Raised when an incident cannot be assigned to the selected team.
+    """
 
 
 class InvalidIncidentStatusTransition(Exception):
-    """Raised when an APTM skips a required incident status."""
+    """
+    @class InvalidIncidentStatusTransition
+    Raised when an APTM skips a required incident status.
+    """
 
 
 class InvalidReporterIncidentCancellation(Exception):
-    """Raised when a reporter cannot cancel an incident in its current state."""
-    
+    """
+    @class InvalidReporterIncidentCancellation
+    Raised when a reporter cannot cancel an incident in its current state.
+    """
+
 class IncidentAssignmentConflict(Exception):
-    """Raised when an incident has already been assigned concurrently."""
+    """
+    @class IncidentAssignmentConflict
+    Raised when an incident has already been assigned concurrently.
+    """
 
 
 def _add_incident_reference(row: dict[str, object]) -> dict[str, object]:
-    """Convert the database incident number into its display reference."""
+    """
+    Convert the database incident number into its display reference.
+    @param row Value supplied for row.
+
+    @return The row with its display reference added.
+    """
 
     incident_number = int(row.pop("incident_number"))
     row["incident_reference"] = f"INC-{incident_number:05d}"
@@ -716,7 +820,14 @@ def create_incident(
     email: str,
     incident_data: IncidentCreate,
 ) -> dict[str, object]:
-    """Insert a new incident for the authenticated reporter."""
+    """
+    Insert a new incident for the authenticated reporter.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_data Value supplied for incident_data.
+
+    @return The created incident record and its display reference.
+    """
 
     reporter_id = db.execute(
         GET_ACTIVE_REPORTER_ID_QUERY,
@@ -776,7 +887,13 @@ def get_reporter_incidents(
     db: Session,
     email: str,
 ) -> list[dict[str, object]]:
-    """Return incidents belonging only to the authenticated reporter."""
+    """
+    Return incidents belonging only to the authenticated reporter.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+
+    @return Incident records belonging to the reporter.
+    """
 
     rows = db.execute(
         GET_REPORTER_INCIDENTS_QUERY,
@@ -786,7 +903,12 @@ def get_reporter_incidents(
 
 
 def get_assigner_incidents(db: Session) -> list[dict[str, object]]:
-    """Return incidents available to the assigner workspace."""
+    """
+    Return incidents available to the assigner workspace.
+    @param db Active SQLAlchemy database session.
+
+    @return Incident records shown in the assigner queue.
+    """
 
     rows = db.execute(GET_ASSIGNER_INCIDENTS_QUERY).mappings().all()
     return [_add_incident_reference(dict(row)) for row in rows]
@@ -796,7 +918,13 @@ def get_assigner_incident(
     db: Session,
     incident_reference: str,
 ) -> dict[str, object] | None:
-    """Return one incident visible to the authenticated assigner."""
+    """
+    Return one incident visible to the authenticated assigner.
+    @param db Active SQLAlchemy database session.
+    @param incident_reference Human-readable incident reference.
+
+    @return The requested assigner-visible incident, or ``None`` when it is unavailable.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:
@@ -820,7 +948,16 @@ def get_nearby_incidents(
     radius_miles: float,
     assigned_work_only: bool,
 ) -> list[dict[str, object]]:
-    """Return minimal, coordinate-valid incidents in a bounded map window."""
+    """
+    Return minimal, coordinate-valid incidents in a bounded map window.
+    @param db Active SQLAlchemy database session.
+    @param latitude Map latitude in degrees.
+    @param longitude Map longitude in degrees.
+    @param radius_miles Maximum map search radius in miles.
+    @param assigned_work_only Value supplied for assigned_work_only.
+
+    @return Coordinate-valid incident map markers within the requested radius.
+    """
 
     latitude_delta = radius_miles / 69.172
     longitude_delta = radius_miles / max(
@@ -853,7 +990,13 @@ def get_assigned_incidents(
     db: Session,
     email: str,
 ) -> list[dict[str, object]]:
-    """Return incidents assigned to any team containing the authenticated member."""
+    """
+    Return incidents assigned to any team containing the authenticated member.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+
+    @return Incident records assigned to the authenticated member’s teams.
+    """
 
     rows = db.execute(
         GET_ASSIGNED_INCIDENTS_QUERY,
@@ -867,7 +1010,14 @@ def get_assigned_incident(
     email: str,
     incident_reference: str,
 ) -> dict[str, object] | None:
-    """Return one assigned incident visible to the authenticated member."""
+    """
+    Return one assigned incident visible to the authenticated member.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+
+    @return The requested assigned incident, or ``None`` when it is unavailable.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:
@@ -893,7 +1043,16 @@ def assign_incident(
     aid_provider_id: str,
     team_id: str,
 ) -> None:
-    """Assign an incident to an active team belonging to the selected provider."""
+    """
+    Assign an incident to an active team belonging to the selected provider.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+    @param aid_provider_id Identifier of the aid provider.
+    @param team_id Value supplied for team_id.
+
+    @return None.
+    """
 
     incident_number = int(incident_reference.removeprefix("INC-"))
 
@@ -968,7 +1127,15 @@ def update_assigned_incident_status(
     incident_reference: str,
     incident_status: str,
 ) -> None:
-    """Update an assigned incident only when the member belongs to its team."""
+    """
+    Update an assigned incident only when the member belongs to its team.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+    @param incident_status Value supplied for incident_status.
+
+    @return None.
+    """
 
     incident_number = int(incident_reference.removeprefix("INC-"))
 
@@ -1047,7 +1214,14 @@ def get_reporter_incident(
     email: str,
     incident_reference: str,
 ) -> dict[str, object] | None:
-    """Return one incident by display reference for the authenticated reporter."""
+    """
+    Return one incident by display reference for the authenticated reporter.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+
+    @return The requested reporter-owned incident, or ``None`` when it is unavailable.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:
@@ -1070,7 +1244,15 @@ def update_reporter_incident(
     incident_reference: str,
     incident_data: IncidentReporterUpdate,
 ) -> bool:
-    """Update reporter-editable fields on an incident owned by the reporter."""
+    """
+    Update reporter-editable fields on an incident owned by the reporter.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+    @param incident_data Value supplied for incident_data.
+
+    @return A success mapping when the reporter update is committed.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:
@@ -1133,7 +1315,14 @@ def cancel_reporter_incident(
     email: str,
     incident_reference: str,
 ) -> None:
-    """Permanently cancel a reporter-owned NEW, ASSIGNED, or IN_PROGRESS incident."""
+    """
+    Permanently cancel a reporter-owned NEW, ASSIGNED, or IN_PROGRESS incident.
+    @param db Active SQLAlchemy database session.
+    @param email Authenticated or target user email address.
+    @param incident_reference Human-readable incident reference.
+
+    @return None.
+    """
 
     reference_match = INCIDENT_REFERENCE_PATTERN.fullmatch(incident_reference)
     if reference_match is None:

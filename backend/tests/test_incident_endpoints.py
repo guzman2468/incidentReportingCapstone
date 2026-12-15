@@ -1,3 +1,8 @@
+"""@file backend/tests/test_incident_endpoints.py
+@package backend.tests.test_incident_endpoints
+Endpoint tests for incident submission, assignment, status, and ownership flows.
+"""
+
 import uuid
 from datetime import UTC, datetime
 

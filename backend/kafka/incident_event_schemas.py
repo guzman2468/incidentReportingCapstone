@@ -1,4 +1,7 @@
-"""Schemas for Kafka incident events published by the backend."""
+"""@file backend/kafka/incident_event_schemas.py
+@package backend.kafka.incident_event_schemas
+Pydantic payload models for submitted, assigned, updated, and note-added incident events.
+"""
 
 from datetime import datetime
 from typing import Annotated, Literal, Union
@@ -28,7 +31,10 @@ IncidentStatus = Literal[
 
 
 class IncidentSubmittedEventData(BaseModel):
-    """Incident data published after a reporter submits an incident."""
+    """
+    @class IncidentSubmittedEventData
+    Incident data published after a reporter submits an incident.
+    """
 
     incident_reference: str
     title: str
@@ -39,7 +45,10 @@ class IncidentSubmittedEventData(BaseModel):
 
 
 class IncidentAssignedEventData(BaseModel):
-    """Assignment data published after an incident is assigned to a team."""
+    """
+    @class IncidentAssignedEventData
+    Assignment data published after an incident is assigned to a team.
+    """
 
     incident_reference: str
     aid_provider_id: UUID
@@ -48,7 +57,10 @@ class IncidentAssignedEventData(BaseModel):
 
 
 class IncidentUpdatedEventData(BaseModel):
-    """Data published after an incident is updated."""
+    """
+    @class IncidentUpdatedEventData
+    Data published after an incident is updated.
+    """
 
     incident_reference: str
     old_status: IncidentStatus
@@ -58,7 +70,10 @@ class IncidentUpdatedEventData(BaseModel):
 
 
 class IncidentNoteAddedEventData(BaseModel):
-    """Note data published after a stakeholder adds an incident note."""
+    """
+    @class IncidentNoteAddedEventData
+    Note data published after a stakeholder adds an incident note.
+    """
 
     incident_reference: str
     actor_name: str
@@ -68,7 +83,10 @@ class IncidentNoteAddedEventData(BaseModel):
 
 
 class IncidentSubmittedEvent(BaseModel):
-    """Kafka event emitted after a new incident is committed."""
+    """
+    @class IncidentSubmittedEvent
+    Kafka event emitted after a new incident is committed.
+    """
 
     incident_id: UUID
     event_type: Literal["IncidentSubmitted"]
@@ -78,7 +96,10 @@ class IncidentSubmittedEvent(BaseModel):
 
 
 class IncidentAssignedEvent(BaseModel):
-    """Kafka event emitted after an incident assignment is committed."""
+    """
+    @class IncidentAssignedEvent
+    Kafka event emitted after an incident assignment is committed.
+    """
 
     incident_id: UUID
     event_type: Literal["IncidentAssigned"]
@@ -88,7 +109,10 @@ class IncidentAssignedEvent(BaseModel):
 
 
 class IncidentUpdatedEvent(BaseModel):
-    """Kafka event emitted after an incident status update is committed."""
+    """
+    @class IncidentUpdatedEvent
+    Kafka event emitted after an incident status update is committed.
+    """
 
     incident_id: UUID
     event_type: Literal["IncidentUpdated"]
@@ -98,7 +122,10 @@ class IncidentUpdatedEvent(BaseModel):
 
 
 class IncidentNoteAddedEvent(BaseModel):
-    """Kafka event emitted after an incident note is committed."""
+    """
+    @class IncidentNoteAddedEvent
+    Kafka event emitted after an incident note is committed.
+    """
 
     incident_id: UUID
     event_type: Literal["IncidentNoteAdded"]

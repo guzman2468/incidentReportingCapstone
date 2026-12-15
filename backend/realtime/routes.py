@@ -1,4 +1,7 @@
-"""Authenticated WebSocket routes for real-time incident updates."""
+"""@file backend/realtime/routes.py
+@package backend.realtime.routes
+Authenticates incident WebSocket clients and keeps their real-time connections open.
+"""
 
 import asyncio
 from uuid import UUID
@@ -11,6 +14,8 @@ from backend.database import SessionLocal
 from backend.realtime.connection_manager import ConnectedUser, ConnectionManager
 
 
+## @var GET_REALTIME_USER_QUERY
+## Retrieves realtime user data used by the backend incident workflow.
 GET_REALTIME_USER_QUERY = text(
     """
     SELECT id, email, role
@@ -26,7 +31,12 @@ connection_manager = ConnectionManager()
 
 
 def get_authenticated_websocket_user(websocket: WebSocket) -> ConnectedUser | None:
-    """Resolve the active user from the existing signed session cookie."""
+    """
+    Resolve the active user from the existing signed session cookie.
+    @param websocket Authenticated WebSocket connection.
+
+    @return The authenticated WebSocket user, or ``None`` when authentication fails.
+    """
 
     session_token = websocket.cookies.get(SESSION_COOKIE)
     email = get_session_email(session_token)
@@ -51,7 +61,12 @@ def get_authenticated_websocket_user(websocket: WebSocket) -> ConnectedUser | No
 
 @router.websocket("/incidents")
 async def incident_realtime(websocket: WebSocket) -> None:
-    """Keep an authenticated incident-update WebSocket connection open."""
+    """
+    Keep an authenticated incident-update WebSocket connection open.
+    @param websocket Authenticated WebSocket connection.
+
+    @return None.
+    """
 
     user = await asyncio.to_thread(
         get_authenticated_websocket_user,

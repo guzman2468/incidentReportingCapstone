@@ -1,4 +1,7 @@
-"""Schemas for reporter incident submissions."""
+"""@file backend/schemas/incidents.py
+@package backend.schemas.incidents
+Pydantic models for incident creation, assignment, status changes, notes, and summaries.
+"""
 
 from datetime import datetime
 from typing import Literal
@@ -16,7 +19,10 @@ TeamIncidentStatus = Literal[
 
 
 class IncidentCreate(BaseModel):
-    """Fields submitted by a reporter when creating an incident."""
+    """
+    @class IncidentCreate
+    Fields submitted by a reporter when creating an incident.
+    """
 
     title: str = Field(min_length=1, max_length=50)
     description: str = Field(min_length=1, max_length=500)
@@ -25,7 +31,10 @@ class IncidentCreate(BaseModel):
 
 
 class IncidentAssignmentCreate(BaseModel):
-    """Fields required to assign an incident to an aid provider team."""
+    """
+    @class IncidentAssignmentCreate
+    Fields required to assign an incident to an aid provider team.
+    """
 
     incident_reference: str = Field(pattern=r"^INC-\d{5}$")
     aid_provider_id: UUID
@@ -33,26 +42,38 @@ class IncidentAssignmentCreate(BaseModel):
 
 
 class IncidentStatusUpdate(BaseModel):
-    """A status transition submitted by an aid provider team member."""
+    """
+    @class IncidentStatusUpdate
+    A status transition submitted by an aid provider team member.
+    """
 
     status: TeamIncidentStatus
 
 
 class IncidentReporterUpdate(BaseModel):
-    """Fields a reporter may edit after submitting an incident."""
+    """
+    @class IncidentReporterUpdate
+    Fields a reporter may edit after submitting an incident.
+    """
 
     description: str | None = Field(default=None, min_length=1, max_length=500)
     severity: IncidentSeverity | None = None
 
 
 class IncidentNoteCreate(BaseModel):
-    """Text submitted by a stakeholder for an incident note."""
+    """
+    @class IncidentNoteCreate
+    Text submitted by a stakeholder for an incident note.
+    """
 
     note: str = Field(min_length=1, max_length=2000)
 
 
 class IncidentNote(BaseModel):
-    """A note attached to an incident."""
+    """
+    @class IncidentNote
+    A note attached to an incident.
+    """
 
     id: UUID
     author_id: UUID
@@ -63,13 +84,19 @@ class IncidentNote(BaseModel):
 
 
 class IncidentSubmitted(BaseModel):
-    """Response returned after a successful incident insert."""
+    """
+    @class IncidentSubmitted
+    Response returned after a successful incident insert.
+    """
 
     success: bool = True
 
 
 class IncidentSummary(BaseModel):
-    """Incident fields needed by the reporter dashboard."""
+    """
+    @class IncidentSummary
+    Incident fields needed by the reporter dashboard.
+    """
 
     incident_reference: str
     title: str
@@ -94,7 +121,10 @@ class IncidentSummary(BaseModel):
 
 
 class IncidentMapMarker(BaseModel):
-    """Minimal incident data needed to render nearby map markers."""
+    """
+    @class IncidentMapMarker
+    Minimal incident data needed to render nearby map markers.
+    """
 
     incident_reference: str
     title: str

@@ -1,3 +1,8 @@
+"""@file backend/tests/test_aid_provider_endpoints.py
+@package backend.tests.test_aid_provider_endpoints
+Endpoint tests for aid-provider, provider-team, and team-member account routes.
+"""
+
 import uuid
 
 import backend.api.routes.aid_providers as provider_routes

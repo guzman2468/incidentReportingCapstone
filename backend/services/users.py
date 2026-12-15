@@ -1,4 +1,7 @@
-"""Business logic for creating users."""
+"""@file backend/services/users.py
+@package backend.services.users
+Database operations for user creation, authentication, profile lookup, and password changes.
+"""
 
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -7,6 +10,8 @@ from sqlalchemy.orm import Session
 from backend.core.security import hash_password, verify_password
 from backend.schemas.users import PasswordChange, UserCreate, UserLogin
 
+## @var CREATE_USER_QUERY
+## Inserts or creates user data used by the backend incident workflow.
 CREATE_USER_QUERY = text(
     """
     INSERT INTO public.users (
@@ -20,6 +25,8 @@ CREATE_USER_QUERY = text(
     """
 )
 
+## @var AUTHENTICATE_USER_QUERY
+## Retrieves authentication user data used by the backend incident workflow.
 AUTHENTICATE_USER_QUERY = text(
     """
     SELECT email, password_hash, first_name, last_name, role, is_active,
@@ -29,6 +36,8 @@ AUTHENTICATE_USER_QUERY = text(
     """
 )
 
+## @var GET_USER_PROFILE_QUERY
+## Retrieves user profile data used by the backend incident workflow.
 GET_USER_PROFILE_QUERY = text(
     """
     SELECT
@@ -49,6 +58,8 @@ GET_USER_PROFILE_QUERY = text(
     """
 )
 
+## @var GET_PASSWORD_HASH_QUERY
+## Retrieves password hash data used by the backend incident workflow.
 GET_PASSWORD_HASH_QUERY = text(
     """
     SELECT password_hash
@@ -58,6 +69,8 @@ GET_PASSWORD_HASH_QUERY = text(
     """
 )
 
+## @var UPDATE_PASSWORD_QUERY
+## Updates password data used by the backend incident workflow.
 UPDATE_PASSWORD_QUERY = text(
     """
     UPDATE public.users
@@ -69,11 +82,17 @@ UPDATE_PASSWORD_QUERY = text(
 
 
 class EmailAlreadyRegistered(Exception):
-    """Raised when a user attempts to register an existing email address."""
+    """
+    @class EmailAlreadyRegistered
+    Raised when a user attempts to register an existing email address.
+    """
 
 
 class InvalidCredentials(Exception):
-    """Raised when login credentials do not match an existing user."""
+    """
+    @class InvalidCredentials
+    Raised when login credentials do not match an existing user.
+    """
 
 
 def create_user(
@@ -82,7 +101,15 @@ def create_user(
     role: str = "REPORTER",
     must_change_password: bool = False,
 ) -> dict[str, int | str]:
-    """Hash the password and insert a user into the existing public.users table."""
+    """
+    Hash the password and insert a user into the existing public.users table.
+    @param db Active SQLAlchemy database session.
+    @param user_data Validated account fields.
+    @param role Value supplied for role.
+    @param must_change_password Value supplied for must_change_password.
+
+    @return A mapping containing the newly created user email.
+    """
     first_name = user_data.first_name.strip().lower()
     last_name = user_data.last_name.strip().lower()
 
@@ -111,7 +138,13 @@ def create_user(
 
 
 def authenticate_user(db: Session, login_data: UserLogin) -> dict[str, int | str]:
-    """Verify login credentials without exposing whether an email exists."""
+    """
+    Verify login credentials without exposing whether an email exists.
+    @param db Active SQLAlchemy database session.
+    @param login_data Validated login credentials.
+
+    @return The authenticated user profile needed to create a session.
+    """
     row = db.execute(
         AUTHENTICATE_USER_QUERY,
         {"email": login_data.email},
@@ -134,6 +167,13 @@ def authenticate_user(db: Session, login_data: UserLogin) -> dict[str, int | str
 
 
 def get_user_profile(db: Session, email: str) -> dict[str, str | bool] | None:
+    """
+    Return an active user's profile from the database.
+    @param db Active SQLAlchemy session.
+    @param email Email address used to locate the account.
+
+    @return The profile mapping, or ``None`` when no active account exists.
+    """
     row = db.execute(
         GET_USER_PROFILE_QUERY,
         {"email": email},
@@ -142,6 +182,16 @@ def get_user_profile(db: Session, email: str) -> dict[str, str | bool] | None:
 
 
 def change_password(db: Session, email: str, password_data: PasswordChange) -> None:
+    """
+    Verify the current password and persist a replacement password.
+    @param db Active SQLAlchemy session.
+    @param email Email address of the account being updated.
+    @param password_data Current and replacement password values.
+
+    @return Nothing. The database transaction is committed on success.
+
+    @throws InvalidCredentials: If the account is missing or the current password is wrong.
+    """
     row = db.execute(
         GET_PASSWORD_HASH_QUERY,
         {"email": email},

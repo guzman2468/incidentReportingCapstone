@@ -1,3 +1,10 @@
+/**
+ * Administrator account provisioning and aid-provider selection.
+ * @file adminProvisionAccount.js
+ * @module frontend/admin/adminProvisionAccount
+ * @memberof Frontend.Admin
+ */
+
 const form = document.getElementById("provisionForm");
 const submitButton = form.querySelector('button[type="submit"]');
 const roleSelect = document.getElementById("role");
@@ -149,6 +156,14 @@ liveInputs.forEach((input) => {
   input.addEventListener("change", () => validateInput(input));
 });
 
+/**
+ * Loads active aid providers for the provisioning form.
+ * @async
+ * @function loadAidProviders
+ * @memberof Frontend.Admin
+ * @returns {Promise<void>} Resolves after provider options are rendered.
+ * @throws {Error} If the provider request fails.
+ */
 async function loadAidProviders() {
   aidProviderSelect.replaceChildren(new Option("Loading aid providers...", ""));
   aidProviderSelect.disabled = true;
@@ -183,6 +198,15 @@ async function loadAidProviders() {
   }
 }
 
+/**
+ * Loads teams belonging to a selected aid provider.
+ * @async
+ * @function loadAidProviderTeams
+ * @memberof Frontend.Admin
+ * @param {number|string} providerId - Aid-provider identifier.
+ * @returns {Promise<void>} Resolves after team options are rendered.
+ * @throws {Error} If the team request fails.
+ */
 async function loadAidProviderTeams(providerId) {
   aidProviderTeamSelect.replaceChildren(new Option("Loading teams...", ""));
   aidProviderTeamSelect.disabled = true;

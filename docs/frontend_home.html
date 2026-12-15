@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend Documentation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #ddd;
+    }
+
+    body {
+      margin: 0;
+      padding: 2rem;
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    h1, h2 {
+      color: #fff;
+    }
+
+    h1 {
+      border-bottom: 3px solid #2389d7;
+      display: inline-block;
+    }
+
+    a {
+      color: #61b5f4;
+    }
+
+    code {
+      color: #f0c674;
+    }
+
+    .definition {
+      border-left: 4px solid #2389d7;
+      margin: 1rem 0;
+      padding: 0.5rem 1rem;
+      background: #1b1b1b;
+    }
+
+    ul {
+      padding-left: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Frontend Documentation</h1>
+
+    <p>
+      This site documents the browser-side JavaScript for the Incident
+      Reporting Capstone. The frontend documentation is generated with JSDoc
+      and is published next to the backend Doxygen documentation.
+    </p>
+
+    <h2>How to read this documentation</h2>
+
+    <div class="definition">
+      <strong>Modules</strong> are individual JavaScript files. For example,
+      <code>frontend/admin/adminDashboard</code> means the
+      <code>adminDashboard.js</code> file used by the administrator dashboard.
+    </div>
+
+    <div class="definition">
+      <strong>Namespaces</strong> are organizational groups. They collect
+      related modules by role or responsibility, such as
+      <code>Frontend.Admin</code> or <code>Frontend.Shared</code>.
+    </div>
+
+    <div class="definition">
+      <strong>Functions</strong> describe important frontend behavior such as
+      loading API data, rendering incidents, validating forms, submitting
+      updates, and managing realtime events.
+    </div>
+
+    <h2>Documentation sections</h2>
+    <ul>
+      <li><a href="Frontend.Authentication.html">Authentication</a> — login, signup, and password changes.</li>
+      <li><a href="Frontend.Admin.html">Admin</a> — administrator dashboards, incident details, reports, and account provisioning.</li>
+      <li><a href="Frontend.Assigner.html">Assigner</a> — incident queues, assignments, and resource maps.</li>
+      <li><a href="Frontend.Reporter.html">Reporter</a> — incident submission, dashboards, and incident updates.</li>
+      <li><a href="Frontend.APTM.html">APTM</a> — aid-provider team member dashboards and status updates.</li>
+      <li><a href="Frontend.Shared.html">Shared</a> — authentication helpers, notifications, realtime connections, and notes.</li>
+    </ul>
+
+    <h2>Modules by role</h2>
+    <ul>
+      <li><strong>Admin:</strong>
+        <a href="module-frontend_admin_adminDashboard.html">dashboard</a>,
+        <a href="module-frontend_admin_adminIncidentOverview.html">incident overview</a>,
+        <a href="module-frontend_admin_adminProvisionAccount.html">account provisioning</a>
+      </li>
+      <li><strong>Assigner:</strong>
+        <a href="module-frontend_assigner_assignDashboard.html">dashboard</a>,
+        <a href="module-frontend_assigner_assignIncidentOverview.html">incident overview</a>
+      </li>
+      <li><strong>Reporter:</strong>
+        <a href="module-frontend_reporter_repDashboard.html">dashboard</a>,
+        <a href="module-frontend_reporter_repIncidentOverview.html">incident overview</a>,
+        <a href="module-frontend_reporter_repIncidentSubmission.html">incident submission</a>
+      </li>
+      <li><strong>APTM:</strong>
+        <a href="module-frontend_aptm_aptmDashboard.html">dashboard</a>,
+        <a href="module-frontend_aptm_aptmOverview.html">incident overview</a>
+      </li>
+      <li><strong>Authentication:</strong>
+        <a href="module-frontend_authentication_login.html">login</a>,
+        <a href="module-frontend_authentication_signup.html">signup</a>,
+        <a href="module-frontend_authentication_changePassword.html">change password</a>
+      </li>
+      <li><strong>Shared:</strong>
+        <a href="module-frontend_shared_authHelpers.html">authentication helpers</a>,
+        <a href="module-frontend_shared_notificationBell.html">notification bell</a>,
+        <a href="module-frontend_shared_notificationRealtime.html">notification realtime</a>,
+        <a href="module-frontend_shared_realtime.html">realtime</a>
+      </li>
+    </ul>
+
+    <h2>Shared data types</h2>
+    <p>
+      The <a href="module-frontend_overview.html">frontend overview</a>
+      defines shared API contracts including <code>Incident</code>,
+      <code>IncidentNote</code>, <code>IncidentEvent</code>, and
+      <code>IncidentNotification</code>.
+    </p>
+
+    <p><a href="../index.html">Return to combined project documentation</a></p>
+  </main>
+</body>
+</html>

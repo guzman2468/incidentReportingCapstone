@@ -1,3 +1,10 @@
+/**
+ * Reporter incident dashboard and status summaries.
+ * @file repDashboard.js
+ * @module frontend/reporter/repDashboard
+ * @memberof Frontend.Reporter
+ */
+
 const incidents = [];
 
 const rangeInDays = {
@@ -224,6 +231,12 @@ const updateResolvedSummary = () => {
   ).length;
 };
 
+/**
+ * Renders the reporter dashboard and incident summaries.
+ * @function renderDashboard
+ * @memberof Frontend.Reporter
+ * @returns {void}
+ */
 const renderDashboard = () => {
   const pastIncidents = incidents.filter(
     (incident) => getColumn(incident) === "past",
@@ -301,6 +314,14 @@ const renderDashboard = () => {
   updateResolvedSummary();
 };
 
+/**
+ * Loads incidents belonging to the current reporter.
+ * @async
+ * @function loadReporterIncidents
+ * @memberof Frontend.Reporter
+ * @returns {Promise<void>} Resolves after incidents are rendered.
+ * @throws {Error} If the API request fails.
+ */
 const loadReporterIncidents = async () => {
   const response = await fetch("/api/incidents/mine", { cache: "no-store" });
   if (!response.ok) throw new Error("Unable to load incidents.");

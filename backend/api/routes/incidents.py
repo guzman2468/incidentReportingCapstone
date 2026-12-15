@@ -1,4 +1,7 @@
-"""Incident submission API routes."""
+"""@file backend/api/routes/incidents.py
+@package backend.api.routes.incidents
+FastAPI endpoints for submitting, assigning, updating, cancelling, and annotating incidents.
+"""
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.orm import Session
@@ -48,6 +51,8 @@ from backend.services.incidents import (
 )
 
 router = APIRouter(prefix="/api/incidents", tags=["incidents"])
+## @var INCIDENT_NOT_FOUND_DETAIL
+## Shared 404 response detail returned when an incident cannot be found.
 INCIDENT_NOT_FOUND_DETAIL = "Incident not found"
 
 
@@ -55,7 +60,13 @@ def require_reporter(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> str:
-    """Allow only active reporter accounts to submit incidents."""
+    """
+    Allow only active reporter accounts to submit incidents.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The authenticated reporter email after authorization succeeds.
+    """
 
     profile = get_active_profile(db, email)
     if profile["role"] != "REPORTER":
@@ -71,7 +82,13 @@ def require_assigner(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> str:
-    """Allow only active assigner accounts to view the incident queue."""
+    """
+    Allow only active assigner accounts to view the incident queue.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The authenticated assigner email after authorization succeeds.
+    """
 
     profile = get_active_profile(db, email)
     if profile["role"] != "ASSIGNER":
@@ -87,7 +104,13 @@ def require_admin(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> str:
-    """Allow only active administrators to view every incident."""
+    """
+    Allow only active administrators to view every incident.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The authenticated administrator email after authorization succeeds.
+    """
 
     profile = get_active_profile(db, email)
     if profile["role"] != "ADMIN":
@@ -103,7 +126,13 @@ def require_team_member(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> str:
-    """Allow only active aid provider team members to view assigned incidents."""
+    """
+    Allow only active aid provider team members to view assigned incidents.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The authenticated team member email after authorization succeeds.
+    """
 
     profile = get_active_profile(db, email)
     if profile["role"] != "AID_PROVIDER_TEAM_MEMBER":
@@ -123,7 +152,15 @@ def submit_incident(
     email: str = Depends(require_reporter),
     db: Session = Depends(get_db),
 ) -> IncidentSubmitted:
-    """Create a new incident with NEW status for the authenticated reporter."""
+    """
+    Create a new incident with NEW status for the authenticated reporter.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_data Value supplied for incident_data.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return A success response confirming that the incident was persisted.
+    """
 
     try:
         return create_incident(db, email, incident_data)
@@ -141,7 +178,14 @@ def list_my_incidents(
     email: str = Depends(require_reporter),
     db: Session = Depends(get_db),
 ) -> list[IncidentSummary]:
-    """Return incidents submitted by the authenticated reporter."""
+    """
+    Return incidents submitted by the authenticated reporter.
+    @param request FastAPI request used for routing or rate limiting.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return Incident summaries owned by the authenticated reporter.
+    """
 
     return get_reporter_incidents(db, email)
 
@@ -153,7 +197,14 @@ def list_assigner_incidents(
     _email: str = Depends(require_assigner),
     db: Session = Depends(get_db),
 ) -> list[IncidentSummary]:
-    """Return the incident queue for the authenticated assigner."""
+    """
+    Return the incident queue for the authenticated assigner.
+    @param request FastAPI request used for routing or rate limiting.
+    @param _email Value supplied for _email.
+    @param db Active SQLAlchemy database session.
+
+    @return Incident summaries available in the assigner queue.
+    """
 
     return get_assigner_incidents(db)
 
@@ -168,7 +219,17 @@ def list_assigner_nearby_incidents(
     _email: str = Depends(require_assigner),
     db: Session = Depends(get_db),
 ) -> list[IncidentMapMarker]:
-    """Return active-work incidents needed for the assigner map."""
+    """
+    Return active-work incidents needed for the assigner map.
+    @param request FastAPI request used for routing or rate limiting.
+    @param latitude Map latitude in degrees.
+    @param longitude Map longitude in degrees.
+    @param radius_miles Maximum map search radius in miles.
+    @param _email Value supplied for _email.
+    @param db Active SQLAlchemy database session.
+
+    @return Map markers for nearby incidents requiring assignment work.
+    """
 
     return get_nearby_incidents(
         db,
@@ -187,7 +248,15 @@ def get_assigner_incident_details(
     _email: str = Depends(require_assigner),
     db: Session = Depends(get_db),
 ) -> IncidentSummary:
-    """Return one incident for the authenticated assigner."""
+    """
+    Return one incident for the authenticated assigner.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param _email Value supplied for _email.
+    @param db Active SQLAlchemy database session.
+
+    @return The requested incident summary visible to the assigner.
+    """
 
     incident = get_assigner_incident(db, incident_reference)
     if incident is None:
@@ -206,7 +275,14 @@ def list_admin_incidents(
     _email: str = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> list[IncidentSummary]:
-    """Return every incident for the authenticated administrator."""
+    """
+    Return every incident for the authenticated administrator.
+    @param request FastAPI request used for routing or rate limiting.
+    @param _email Value supplied for _email.
+    @param db Active SQLAlchemy database session.
+
+    @return All incident summaries visible to the administrator.
+    """
 
     return get_assigner_incidents(db)
 
@@ -221,7 +297,17 @@ def list_admin_nearby_incidents(
     _email: str = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> list[IncidentMapMarker]:
-    """Return coordinate-valid incidents needed for the administrator map."""
+    """
+    Return coordinate-valid incidents needed for the administrator map.
+    @param request FastAPI request used for routing or rate limiting.
+    @param latitude Map latitude in degrees.
+    @param longitude Map longitude in degrees.
+    @param radius_miles Maximum map search radius in miles.
+    @param _email Value supplied for _email.
+    @param db Active SQLAlchemy database session.
+
+    @return Map markers for nearby incidents visible to the administrator.
+    """
 
     return get_nearby_incidents(
         db,
@@ -240,7 +326,15 @@ def get_admin_incident_details(
     _email: str = Depends(require_admin),
     db: Session = Depends(get_db),
 ) -> IncidentSummary:
-    """Return one incident for the authenticated administrator."""
+    """
+    Return one incident for the authenticated administrator.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param _email Value supplied for _email.
+    @param db Active SQLAlchemy database session.
+
+    @return The requested incident summary visible to the administrator.
+    """
 
     incident = get_assigner_incident(db, incident_reference)
     if incident is None:
@@ -260,7 +354,15 @@ def assign_incident_to_team(
     email: str = Depends(require_assigner),
     db: Session = Depends(get_db),
 ) -> dict[str, bool]:
-    """Assign an incident to an active aid provider team."""
+    """
+    Assign an incident to an active aid provider team.
+    @param request FastAPI request used for routing or rate limiting.
+    @param assignment Value supplied for assignment.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return A success response confirming the incident assignment.
+    """
 
     try:
         assign_incident(
@@ -291,7 +393,14 @@ def list_assigned_incidents(
     email: str = Depends(require_team_member),
     db: Session = Depends(get_db),
 ) -> list[IncidentSummary]:
-    """Return incidents assigned to any team containing the authenticated member."""
+    """
+    Return incidents assigned to any team containing the authenticated member.
+    @param request FastAPI request used for routing or rate limiting.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return Incident summaries assigned to teams containing the authenticated member.
+    """
 
     return get_assigned_incidents(db, email)
 
@@ -304,7 +413,15 @@ def get_assigned_incident_details(
     email: str = Depends(require_team_member),
     db: Session = Depends(get_db),
 ) -> IncidentSummary:
-    """Return one incident assigned to a team containing the authenticated member."""
+    """
+    Return one incident assigned to a team containing the authenticated member.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The requested incident summary assigned to the authenticated member’s team.
+    """
 
     incident = get_assigned_incident(db, email, incident_reference)
     if incident is None:
@@ -325,7 +442,16 @@ def update_incident_status(
     email: str = Depends(require_team_member),
     db: Session = Depends(get_db),
 ) -> dict[str, bool]:
-    """Update an assigned incident status for the authenticated team member."""
+    """
+    Update an assigned incident status for the authenticated team member.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param status_update Value supplied for status_update.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return A success response confirming the status transition.
+    """
 
     try:
         update_assigned_incident_status(
@@ -356,7 +482,15 @@ def get_my_incident(
     email: str = Depends(require_reporter),
     db: Session = Depends(get_db),
 ) -> IncidentSummary:
-    """Return one incident by its human-readable number."""
+    """
+    Return one incident by its human-readable number.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The requested incident summary owned by the authenticated reporter.
+    """
 
     incident = get_reporter_incident(db, email, incident_reference)
     if incident is None:
@@ -377,7 +511,16 @@ def update_my_incident(
     email: str = Depends(require_reporter),
     db: Session = Depends(get_db),
 ) -> dict[str, bool]:
-    """Update severity and description on an incident owned by the reporter."""
+    """
+    Update severity and description on an incident owned by the reporter.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param incident_data Value supplied for incident_data.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return A success response confirming the reporter update.
+    """
 
     if incident_data.description is None and incident_data.severity is None:
         raise HTTPException(
@@ -402,7 +545,15 @@ def cancel_my_incident(
     email: str = Depends(require_reporter),
     db: Session = Depends(get_db),
 ) -> dict[str, bool]:
-    """Permanently cancel a NEW, ASSIGNED, or IN_PROGRESS incident owned by the reporter."""
+    """
+    Permanently cancel a NEW, ASSIGNED, or IN_PROGRESS incident owned by the reporter.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return A success response confirming the incident cancellation.
+    """
 
     try:
         cancel_reporter_incident(db, email, incident_reference)
@@ -427,7 +578,16 @@ def create_incident_note(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> IncidentNote:
-    """Add a note when the authenticated user is an incident stakeholder."""
+    """
+    Add a note when the authenticated user is an incident stakeholder.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param note_data Value supplied for note_data.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return The newly created incident note.
+    """
 
     note = add_incident_note(
         db,
@@ -453,7 +613,15 @@ def list_incident_notes(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> list[IncidentNote]:
-    """Return persisted notes for an incident stakeholder."""
+    """
+    Return persisted notes for an incident stakeholder.
+    @param request FastAPI request used for routing or rate limiting.
+    @param incident_reference Human-readable incident reference.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return Notes visible to the authenticated incident stakeholder.
+    """
 
     notes = get_incident_notes(db, email, incident_reference)
     if notes is None:

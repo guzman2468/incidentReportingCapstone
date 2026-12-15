@@ -1,4 +1,7 @@
-"""API routes for aid providers, teams, and provider accounts."""
+"""@file backend/api/routes/aid_providers.py
+@package backend.api.routes.aid_providers
+FastAPI endpoints for listing and managing aid providers, teams, and team-member accounts.
+"""
 
 from uuid import UUID
 
@@ -36,14 +39,26 @@ router = APIRouter(prefix="/api/aidProviders", tags=["aid-providers"])
 
 
 def require_admin(email: str, db: Session) -> None:
-    """Allow only authenticated administrators to use provider management routes."""
+    """
+    Allow only authenticated administrators to use provider management routes.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return None.
+    """
     profile = get_active_profile(db, email)
     if profile["role"] != "ADMIN":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admin access required")
 
 
 def require_provider_read_access(email: str, db: Session) -> None:
-    """Allow administrators and assigners to read provider assignment options."""
+    """
+    Allow administrators and assigners to read provider assignment options.
+    @param email Authenticated or target user email address.
+    @param db Active SQLAlchemy database session.
+
+    @return None.
+    """
     profile = get_active_profile(db, email)
     if profile["role"] not in {"ADMIN", "ASSIGNER"}:
         raise HTTPException(
@@ -59,6 +74,14 @@ def list_active_aid_providers(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> list[AidProvider]:
+    """
+    List active aid providers available for assignment.
+    @param request FastAPI request used by the rate limiter.
+    @param email Authenticated administrator or assigner email.
+    @param db Active database session.
+
+    @return Active aid provider records.
+    """
     require_provider_read_access(email, db)
     return get_active_aid_providers(db)
 
@@ -71,6 +94,15 @@ def list_active_aid_provider_teams(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> list[AidProviderTeam]:
+    """
+    List active teams belonging to one aid provider.
+    @param request FastAPI request used by the rate limiter.
+    @param aid_provider_id Provider identifier from the route.
+    @param email Authenticated administrator or assigner email.
+    @param db Active database session.
+
+    @return Active teams for the selected provider.
+    """
     require_provider_read_access(email, db)
     return get_active_aid_provider_teams(db, str(aid_provider_id))
 
@@ -83,6 +115,15 @@ def create_provider(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> AidProviderCreated:
+    """
+    Create an aid provider after administrator authorization.
+    @param request FastAPI request used by the rate limiter.
+    @param provider_data Validated provider name and description.
+    @param email Authenticated administrator email.
+    @param db Active database session.
+
+    @return A provider-creation success response.
+    """
     require_admin(email, db)
     try:
         return create_aid_provider(db, provider_data)
@@ -103,6 +144,15 @@ def create_provider_team(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> AidProviderTeamCreated:
+    """
+    Create a team under an active aid provider.
+    @param request FastAPI request used by the rate limiter.
+    @param team_data Validated provider, team name, and description.
+    @param email Authenticated administrator email.
+    @param db Active database session.
+
+    @return A team-creation success response.
+    """
     require_admin(email, db)
     try:
         return create_aid_provider_team(db, team_data)
@@ -125,6 +175,15 @@ def create_team_member_account(
     email: str = Depends(require_session),
     db: Session = Depends(get_db),
 ) -> UserCreated:
+    """
+    Create and assign an aid provider team member account.
+    @param request FastAPI request used by the rate limiter.
+    @param account_data Validated account and team assignment fields.
+    @param email Authenticated administrator email.
+    @param db Active database session.
+
+    @return A success response containing the new member email.
+    """
     require_admin(email, db)
     try:
         return create_aid_provider_team_member_account(db, account_data)
@@ -137,24 +196,43 @@ def create_team_member_account(
 
 
 def _is_duplicate_email(error: IntegrityError) -> bool:
-    """Identify the users table's duplicate-email constraint violation."""
+    """
+    Identify the users table's duplicate-email constraint violation.
+    @param error Value supplied for error.
+
+    @return ``True`` when the database error is the users-email uniqueness violation.
+    """
     message = str(error.orig).lower()
     return "users_email_key" in message
 
 
 def _is_duplicate_provider_name(error: IntegrityError) -> bool:
-    """Identify the aid provider name uniqueness violation."""
+    """
+    Identify the aid provider name uniqueness violation.
+    @param error Value supplied for error.
+
+    @return ``True`` when the database error is the provider-name uniqueness violation.
+    """
     return "aid_providers_name_unique" in str(error.orig).lower()
 
 
 def _is_duplicate_team_name(error: IntegrityError) -> bool:
-    """Identify the aid provider team name uniqueness violation."""
+    """
+    Identify the aid provider team name uniqueness violation.
+    @param error Value supplied for error.
+
+    @return ``True`` when the database error is the team-name uniqueness violation.
+    """
     message = str(error.orig).lower()
     return "aid_provider_teams_name_unique" in message
 
 
 def _duplicate_email_error() -> HTTPException:
-    """Build the shared duplicate-email API response."""
+    """
+    Build the shared duplicate-email API response.
+
+    @return An HTTP 409 response describing the duplicate email conflict.
+    """
     return HTTPException(
         status_code=status.HTTP_409_CONFLICT,
         detail="An account with that email already exists.",

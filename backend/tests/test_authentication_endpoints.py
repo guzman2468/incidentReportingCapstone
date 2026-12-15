@@ -1,3 +1,8 @@
+"""@file backend/tests/test_authentication_endpoints.py
+@package backend.tests.test_authentication_endpoints
+Endpoint tests for registration, login, sessions, logout, and password changes.
+"""
+
 import backend.api.routes.users as users_routes
 from backend.core.rate_limit import limiter
 from backend.services.users import (

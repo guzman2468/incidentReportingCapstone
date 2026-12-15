@@ -1,3 +1,10 @@
+/**
+ * Assigner incident queue, filtering, and summary dashboard.
+ * @file assignDashboard.js
+ * @module frontend/assigner/assignDashboard
+ * @memberof Frontend.Assigner
+ */
+
 const incidents = [];
 
 const listSettings = [
@@ -151,6 +158,12 @@ function renderIncident(incident) {
   `;
 }
 
+/**
+ * Renders the assigner incident columns and summary cards.
+ * @function renderDashboard
+ * @memberof Frontend.Assigner
+ * @returns {void}
+ */
 function renderDashboard() {
   listSettings.forEach((settings) => {
     const matchingIncidents = incidents.filter(
@@ -335,6 +348,14 @@ function formatDate(dateValue) {
   return `${dateText} ${timeText} ${meridiem}`;
 }
 
+/**
+ * Loads incidents available to the current assigner.
+ * @async
+ * @function loadAssignerIncidents
+ * @memberof Frontend.Assigner
+ * @returns {Promise<void>} Resolves after incidents are rendered.
+ * @throws {Error} If the API request fails.
+ */
 async function loadAssignerIncidents() {
   try {
     const response = await fetch("/api/incidents/assigner", {

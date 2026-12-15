@@ -1,0 +1,26 @@
+{
+  "source": {
+    "include": [
+      "frontend/pages",
+      "docs/frontend_namespaces.js"
+    ],
+    "includePattern": ".+\\.js$",
+    "exclude": [
+      "frontend/pages/vendor"
+    ]
+  },
+  "opts": {
+    "destination": "docs/frontend",
+    "recurse": true,
+    "readme": "docs/frontend_documentation.md",
+    "private": false
+  },
+  "plugins": [
+    "plugins/markdown"
+  ],
+  "templates": {
+    "default": {
+      "includeDate": false
+    }
+  }
+}

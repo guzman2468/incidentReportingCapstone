@@ -1,4 +1,17 @@
+/**
+ * Shared realtime incident-note rendering and WebSocket behavior.
+ * @file realtime.js
+ * @module frontend/shared/realtime
+ * @memberof Frontend.Shared
+ */
 (function () {
+  /**
+   * Renders incident notes in the shared incident detail view.
+   * @function renderIncidentNotes
+   * @memberof Frontend.Shared
+   * @param {IncidentNote[]} notes - Notes to render.
+   * @returns {void}
+   */
   window.renderIncidentNotes = function (notes = []) {
     window.currentIncidentNotes = notes;
     const notesList = document.getElementById("notesList");
@@ -51,6 +64,15 @@
     });
   };
 
+  /**
+   * Refreshes notes for an incident from the backend.
+   * @async
+   * @function refreshIncidentNotes
+   * @memberof Frontend.Shared
+   * @param {string} incidentReference - Public incident reference.
+   * @returns {Promise<void>} Resolves after notes are rendered.
+   * @throws {Error} If the notes request fails.
+   */
   window.refreshIncidentNotes = async function (incidentReference) {
     const response = await fetch(
       `/api/incidents/reference/${encodeURIComponent(incidentReference)}/notes`,
@@ -127,6 +149,14 @@
   const reconnectDelays = [1000, 2000, 5000, 10000, 30000];
 
   // Pages provide callbacks that decide how their own incident data is refreshed.
+  /**
+   * Opens the authenticated realtime incident WebSocket connection.
+   * @function connectIncidentRealtime
+   * @memberof Frontend.Shared
+   * @param {Object} callbacks - Connection and event callbacks.
+   * @param {function(IncidentEvent): void} callbacks.onEvent - Event handler.
+   * @returns {void}
+   */
   window.connectIncidentRealtime = function ({
     onEvent,
     onReconnect,

@@ -1,3 +1,9 @@
+/**
+ * Reporter account creation and automatic sign-in behavior.
+ * @file signup.js
+ * @module frontend/authentication/signup
+ * @memberof Frontend.Authentication
+ */
 (function () {
   var form = document.getElementById("signupForm");
   var submitBtn = form.querySelector('button[type="submit"]');

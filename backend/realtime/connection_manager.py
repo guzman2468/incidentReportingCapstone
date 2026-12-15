@@ -1,4 +1,7 @@
-"""Authenticated WebSocket connection management for real-time updates."""
+"""@file backend/realtime/connection_manager.py
+@package backend.realtime.connection_manager
+Tracks authenticated WebSocket users and routes authorized incident updates to them.
+"""
 
 import asyncio
 import logging
@@ -16,6 +19,8 @@ from backend.kafka.incident_event_consumer import IncidentEventRouter
 logger = logging.getLogger(__name__)
 
 
+## @var GET_INCIDENT_STAKEHOLDER_IDS_QUERY
+## Retrieves incident stakeholder ids data used by the backend incident workflow.
 GET_INCIDENT_STAKEHOLDER_IDS_QUERY = text(
     """
     SELECT DISTINCT users.id
@@ -31,6 +36,8 @@ GET_INCIDENT_STAKEHOLDER_IDS_QUERY = text(
     """
 )
 
+## @var GET_CURRENT_INCIDENT_TEAM_ID_QUERY
+## Retrieves current incident team id data used by the backend incident workflow.
 GET_CURRENT_INCIDENT_TEAM_ID_QUERY = text(
     """
     SELECT assigned_team_id
@@ -40,6 +47,8 @@ GET_CURRENT_INCIDENT_TEAM_ID_QUERY = text(
 )
 
 
+## @var GET_TEAM_STAKEHOLDER_IDS_QUERY
+## Retrieves team stakeholder ids data used by the backend incident workflow.
 GET_TEAM_STAKEHOLDER_IDS_QUERY = text(
     """
     SELECT DISTINCT team_members.user_id
@@ -55,7 +64,10 @@ GET_TEAM_STAKEHOLDER_IDS_QUERY = text(
 
 @dataclass(frozen=True, slots=True)
 class ConnectedUser:
-    """Identity captured from the authenticated session at connection time."""
+    """
+    @class ConnectedUser
+    Identity captured from the authenticated session at connection time.
+    """
 
     user_id: UUID
     email: str
@@ -65,9 +77,17 @@ class ConnectedUser:
 
 # connection manager "implements" IncidentEventRouter in java terms
 class ConnectionManager(IncidentEventRouter):
-    """Track authenticated WebSocket connections and their server-side identity."""
+    """
+    @class ConnectionManager
+    Track authenticated WebSocket connections and their server-side identity.
+    """
 
     def __init__(self) -> None:
+        """
+        Initialize an empty mapping of sockets to authenticated users.
+
+        @return None.
+        """
         self._connections: dict[WebSocket, ConnectedUser] = {}
 
     async def connect(
@@ -75,28 +95,53 @@ class ConnectionManager(IncidentEventRouter):
         websocket: WebSocket,
         user: ConnectedUser,
     ) -> None:
-        """Accept and register an authenticated WebSocket connection."""
+        """
+        Accept and register an authenticated WebSocket connection.
+        @param websocket Authenticated WebSocket connection.
+        @param user Authenticated user identity associated with the connection.
+
+        @return None.
+        """
 
         await websocket.accept()
         self._connections[websocket] = user
 
     def disconnect(self, websocket: WebSocket) -> None:
-        """Remove a connection after disconnect or an application error."""
+        """
+        Remove a connection after disconnect or an application error.
+        @param websocket Authenticated WebSocket connection.
+
+        @return None.
+        """
 
         self._connections.pop(websocket, None)
 
     def get_user(self, websocket: WebSocket) -> ConnectedUser | None:
-        """Return the server-trusted identity associated with a connection."""
+        """
+        Return the server-trusted identity associated with a connection.
+        @param websocket Authenticated WebSocket connection.
+
+        @return The trusted user associated with the socket, or ``None`` when it is not connected.
+        """
 
         return self._connections.get(websocket)
 
     def get_connections(self) -> tuple[tuple[WebSocket, ConnectedUser], ...]:
-        """Return a stable snapshot for future authorized event routing."""
+        """
+        Return a stable snapshot for future authorized event routing.
+
+        @return An immutable snapshot of connected sockets and their authenticated users.
+        """
 
         return tuple(self._connections.items())
 
     async def route_event(self, event: Mapping[str, object]) -> None:
-        """Send an event only to connected users authorized to view it."""
+        """
+        Send an event only to connected users authorized to view it.
+        @param event Incident event payload being processed.
+
+        @return None.
+        """
 
         authorized_user_ids = await asyncio.to_thread(
             self._get_authorized_user_ids,
@@ -134,7 +179,12 @@ class ConnectionManager(IncidentEventRouter):
 
     @staticmethod
     def _get_authorized_user_ids(event: Mapping[str, object]) -> set[UUID]:
-        """Resolve stakeholder IDs from the authoritative incident records."""
+        """
+        Resolve stakeholder IDs from the authoritative incident records.
+        @param event Incident event payload being processed.
+
+        @return User IDs authorized to receive the event for its incident.
+        """
 
         event_type = str(event.get("event_type", ""))
         event_data = event.get("event_data")
@@ -185,7 +235,12 @@ class ConnectionManager(IncidentEventRouter):
     def _build_websocket_message(
         event: Mapping[str, object],
     ) -> dict[str, object]:
-        """Build a minimal browser message without exposing incident internals."""
+        """
+        Build a minimal browser message without exposing incident internals.
+        @param event Incident event payload being processed.
+
+        @return A browser-safe event message containing only relevant incident update fields.
+        """
 
         event_data = event.get("event_data")
         if not isinstance(event_data, Mapping):

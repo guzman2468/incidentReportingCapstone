@@ -1,3 +1,8 @@
+"""@file backend/database.py
+@package backend.database
+Database URL configuration, SQLAlchemy engine creation, and request-scoped sessions.
+"""
+
 import os
 
 from dotenv import load_dotenv
@@ -32,6 +37,11 @@ SessionLocal = sessionmaker(
 
 
 def get_db():
+    """
+    Yield a database session and close it after the request completes.
+
+    @return Session: A SQLAlchemy session bound to the configured database.
+    """
     db = SessionLocal()
 
     try:

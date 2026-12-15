@@ -1,3 +1,8 @@
+"""@file backend/tests/test_core_services.py
+@package backend.tests.test_core_services
+Unit tests for security, user, aid-provider, and core service behavior.
+"""
+
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4

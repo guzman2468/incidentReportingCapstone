@@ -1,4 +1,7 @@
-"""Kafka consumer for incident events received by the backend."""
+"""@file backend/kafka/incident_event_consumer.py
+@package backend.kafka.incident_event_consumer
+Kafka deserializers and the consumer loop that routes incident events to connected clients.
+"""
 
 import asyncio
 import json
@@ -16,7 +19,10 @@ from backend.kafka.config import (
 
 
 class IncidentEventKeyDeserializer(Deserializer):
-    """Deserialize incident IDs used as Kafka message keys."""
+    """
+    @class IncidentEventKeyDeserializer
+    Deserialize incident IDs used as Kafka message keys.
+    """
 
     def deserialize(
         self,
@@ -24,6 +30,14 @@ class IncidentEventKeyDeserializer(Deserializer):
         headers: list[tuple[str, bytes]],
         value: bytes | None,
     ) -> str | None:
+        """
+        Decode a Kafka key into text.
+        @param topic Kafka topic containing the message.
+        @param headers Kafka message headers.
+        @param value Raw key bytes, or ``None`` for a keyless message.
+
+        @return The decoded key, or ``None`` when no key was supplied.
+        """
         if value is None:
             return None
 
@@ -31,7 +45,10 @@ class IncidentEventKeyDeserializer(Deserializer):
 
 
 class IncidentEventValueDeserializer(Deserializer):
-    """Deserialize JSON Kafka values into Python dictionaries."""
+    """
+    @class IncidentEventValueDeserializer
+    Deserialize JSON Kafka values into Python dictionaries.
+    """
 
     def deserialize(
         self,
@@ -39,6 +56,14 @@ class IncidentEventValueDeserializer(Deserializer):
         headers: list[tuple[str, bytes]],
         value: bytes | None,
     ) -> dict[str, Any] | None:
+        """
+        Decode a JSON Kafka value into a dictionary.
+        @param topic Kafka topic containing the message.
+        @param headers Kafka message headers.
+        @param value Raw JSON bytes, or ``None`` for an empty message.
+
+        @return The decoded event dictionary, or ``None`` for an empty message.
+        """
         if value is None:
             return None
 
@@ -48,14 +73,26 @@ class IncidentEventValueDeserializer(Deserializer):
 # base interface for a router, see connection_manager.py for the real implementation.
 # think of this as a interface in java terms
 class IncidentEventRouter(Protocol):
-    """Route a consumed incident event to authorized backend clients."""
+    """
+    @class IncidentEventRouter
+    Route a consumed incident event to authorized backend clients.
+    """
 
     async def route_event(self, event: Mapping[str, Any]) -> None:
-        """Route one event after it has been consumed from Kafka."""
+        """
+        Route one consumed event to authorized clients.
+        @param event Decoded incident event payload.
+
+        @return Nothing. Implementations deliver the event asynchronously.
+        """
 
 
 def create_incident_event_consumer() -> KafkaConsumer:
-    """Create the manually committed incident event Kafka consumer."""
+    """
+    Create the manually committed incident event Kafka consumer.
+
+    @return A Kafka consumer configured for the incident event topic.
+    """
 
     return KafkaConsumer(
         KAFKA_TOPIC,
@@ -72,7 +109,13 @@ async def consume_incident_events(
     event_router: IncidentEventRouter,
     stop_event: asyncio.Event,
 ) -> None:
-    """Consume events, route them, and commit offsets after successful routing."""
+    """
+    Consume events, route them, and commit offsets after successful routing.
+    @param event_router Object that routes consumed events to clients.
+    @param stop_event Asyncio event used to request worker shutdown.
+
+    @return None.
+    """
 
     consumer = create_incident_event_consumer()
 

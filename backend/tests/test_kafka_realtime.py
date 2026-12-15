@@ -1,3 +1,8 @@
+"""@file backend/tests/test_kafka_realtime.py
+@package backend.tests.test_kafka_realtime
+Unit tests for Kafka serialization, outbox publishing, consumers, and WebSockets.
+"""
+
 import asyncio
 from unittest.mock import AsyncMock, MagicMock
 from uuid import uuid4

@@ -1,0 +1,10 @@
+{
+  "name": "incident-reporting-capstone",
+  "private": true,
+  "scripts": {
+    "docs:frontend": "jsdoc -c jsdoc.json && node docs/reorder_jsdoc_navigation.js && cp docs/frontend_home.html docs/frontend/index.html"
+  },
+  "devDependencies": {
+    "jsdoc": "^4.0.4"
+  }
+}

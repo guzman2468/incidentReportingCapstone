@@ -1,0 +1,44 @@
+/**
+ * @dir backend
+ * @brief Backend application source tree.
+ */
+
+/**
+ * @dir backend/api
+ * @brief FastAPI API package.
+ */
+
+/**
+ * @dir backend/api/routes
+ * @brief HTTP and WebSocket route handlers grouped by feature.
+ */
+
+/**
+ * @dir backend/core
+ * @brief Shared middleware, security, and rate-limiting components.
+ */
+
+/**
+ * @dir backend/kafka
+ * @brief Kafka producers, consumers, schemas, and outbox integration.
+ */
+
+/**
+ * @dir backend/realtime
+ * @brief Authenticated WebSocket real-time update components.
+ */
+
+/**
+ * @dir backend/schemas
+ * @brief Pydantic API request and response models.
+ */
+
+/**
+ * @dir backend/services
+ * @brief Database-backed application business logic.
+ */
+
+/**
+ * @dir backend/tests
+ * @brief Automated backend tests.
+ */

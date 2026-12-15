@@ -1,3 +1,9 @@
+/**
+ * Login validation, authentication, and role-based navigation.
+ * @file login.js
+ * @module frontend/authentication/login
+ * @memberof Frontend.Authentication
+ */
 (function () {
   var form = document.getElementById("loginForm");
   var submitBtn = form.querySelector('button[type="submit"]');

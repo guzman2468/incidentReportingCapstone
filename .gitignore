@@ -4,6 +4,11 @@ __pycache__/
 *.pyc
 .DS_Store
 .vscode/
+node_modules/
 coverage.xml
 .coverage
 htmlcov/
+docs/generated/
+docs/backend/
+docs/frontend/
+npm-debug.log*

@@ -1,3 +1,8 @@
+"""@file backend/tests/conftest.py
+@package backend.tests.conftest
+Shared pytest fixtures and test-client setup for backend tests.
+"""
+
 import os
 
 os.environ.setdefault("DATABASE_URL", "postgresql://test:test@localhost/test")

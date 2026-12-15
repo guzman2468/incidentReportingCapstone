@@ -1,0 +1,64 @@
+# Doxygen configuration for the Incident Reporting Capstone project.
+
+PROJECT_NAME           = "Incident Management Application (IMA)"
+PROJECT_BRIEF          = "Incident aid orchestration in natural disaster-scenarios"
+PROJECT_NUMBER         =
+
+# Generate backend HTML documentation for the GitHub Pages site.
+OUTPUT_DIRECTORY       = docs/backend
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_MAN           = NO
+GENERATE_RTF           = NO
+GENERATE_XML           = NO
+GENERATE_DOCBOOK       = NO
+GENERATE_AUTOGEN_DEF   = NO
+GENERATE_PERLMOD       = NO
+GENERATE_QHP           = NO
+GENERATE_ECLIPSEHELP   = NO
+GENERATE_HTMLHELP      = NO
+GENERATE_TREEVIEW      = YES
+
+# Document the backend directory exactly as it exists in this repository.
+INPUT                  = backend docs/backend_structure.dox
+FILE_PATTERNS          = *.py *.dox
+EXTENSION_MAPPING      = py=Python
+RECURSIVE              = YES
+EXCLUDE_PATTERNS       = */__pycache__/*
+CREATE_SUBDIRS         = YES
+FULL_PATH_NAMES        = YES
+STRIP_FROM_PATH        =
+SHOW_FILES             = YES
+SHOW_NAMESPACES        = YES
+HIDE_UNDOC_NAMESPACES  = NO
+HIDE_UNDOC_CLASSES     = NO
+HIDE_UNDOC_MEMBERS     = NO
+
+# Include existing symbols while documenting new comments as they are added.
+EXTRACT_ALL             = YES
+EXTRACT_PRIVATE         = NO
+EXTRACT_STATIC          = YES
+SOURCE_BROWSER          = YES
+INLINE_SOURCES         = NO
+
+# Generate function call and caller graphs using Graphviz.
+HAVE_DOT               = YES
+CALL_GRAPH             = YES
+CALLER_GRAPH           = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+DIRECTORY_GRAPH        = YES
+DOT_IMAGE_FORMAT       = svg
+
+# Keep warnings useful while the project is being documented.
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+QUIET                  = NO
+
+# Java-style output gives Python packages the package-oriented navigation shown
+# in the reference documentation.
+OPTIMIZE_OUTPUT_JAVA   = YES
+EXTRACT_PACKAGE        = YES
+OPTIMIZE_FOR_FORTRAN   = NO
+
+SEARCHENGINE            = YES

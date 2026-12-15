@@ -1,3 +1,9 @@
+/**
+ * Password-change page behavior and validation.
+ * @file changePassword.js
+ * @module frontend/authentication/changePassword
+ * @memberof Frontend.Authentication
+ */
 (function () {
   var form = document.getElementById("changePasswordForm");
   var currentPass = document.getElementById("currentPassword");

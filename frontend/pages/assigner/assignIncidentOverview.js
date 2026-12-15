@@ -1,3 +1,10 @@
+/**
+ * Assigner incident details, resource assignment, and nearby-resource map.
+ * @file assignIncidentOverview.js
+ * @module frontend/assigner/assignIncidentOverview
+ * @memberof Frontend.Assigner
+ */
+
 const params = new URLSearchParams(window.location.search);
 const incidentReferenceMatch = /^INC-(\d{5})$/.exec(
   params.get("id")?.toUpperCase() || "",

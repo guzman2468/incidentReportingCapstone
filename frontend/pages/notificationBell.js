@@ -1,3 +1,9 @@
+/**
+ * Notification storage, rendering, and incident navigation.
+ * @file notificationBell.js
+ * @module frontend/shared/notificationBell
+ * @memberof Frontend.Shared
+ */
 (function () {
   const state = {
     incidents: new Map(),
@@ -154,6 +160,13 @@
       .replaceAll("_", " ");
   }
 
+  /**
+   * Converts a realtime incident event into a stored notification.
+   * @function recordEvent
+   * @memberof Frontend.Shared
+   * @param {IncidentEvent} event - Realtime event to record.
+   * @returns {void}
+   */
   function recordEvent(event) {
     if (!event?.event_id || state.receivedEventIds.has(event.event_id)) return;
 
@@ -177,6 +190,13 @@
     render();
   }
 
+  /**
+   * Registers incidents used to resolve notification navigation targets.
+   * @function setIncidents
+   * @memberof Frontend.Shared
+   * @param {Incident[]} incidents - Current incident collection.
+   * @returns {void}
+   */
   function setIncidents(incidents) {
     state.incidents = new Map(
       incidents.map((incident) => [incident.incident_reference, incident]),

@@ -1,3 +1,10 @@
+/**
+ * Aid-provider team member incident detail and status updates.
+ * @file aptmOverview.js
+ * @module frontend/aptm/aptmOverview
+ * @memberof Frontend.APTM
+ */
+
 // -----------------------------
 // User menu
 // -----------------------------
@@ -174,6 +181,14 @@ function setStatusUpdateError(message) {
   document.getElementById("statusUpdateError").textContent = message;
 }
 
+/**
+ * Loads and renders an incident for an aid-provider team member.
+ * @async
+ * @function loadIncident
+ * @memberof Frontend.APTM
+ * @returns {Promise<void>} Resolves after incident data is rendered.
+ * @throws {Error} If the incident request fails.
+ */
 async function loadIncident() {
   if (!incidentReference && linkedIncidentMeta) {
     const referenceMatch = /INC-\d{5}/i.exec(linkedIncidentMeta);

@@ -1,3 +1,9 @@
+/**
+ * Shared authentication, session, and role-navigation helpers.
+ * @file authHelpers.js
+ * @module frontend/shared/authHelpers
+ * @memberof Frontend.Shared
+ */
 (function () {
   var appHeader = document.querySelector("header");
   var hasExistingBrand = appHeader?.querySelector(".auth-brand");

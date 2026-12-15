@@ -1,3 +1,10 @@
+/**
+ * Administrator incident detail, nearby-resource map, and report export.
+ * @file adminIncidentOverview.js
+ * @module frontend/admin/adminIncidentOverview
+ * @memberof Frontend.Admin
+ */
+
 // -----------------------------
 // User menu
 // -----------------------------
@@ -362,6 +369,14 @@ const loadNearbyIncidents = async () => {
   );
 };
 
+/**
+ * Loads and renders an administrator incident overview.
+ * @async
+ * @function loadAdminIncident
+ * @memberof Frontend.Admin
+ * @returns {Promise<void>} Resolves after incident data is rendered.
+ * @throws {Error} If the incident request fails.
+ */
 const loadAdminIncident = async () => {
   try {
     const response = await fetch(

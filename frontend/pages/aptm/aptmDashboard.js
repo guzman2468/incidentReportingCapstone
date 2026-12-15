@@ -1,3 +1,10 @@
+/**
+ * Aid-provider team member incident dashboard.
+ * @file aptmDashboard.js
+ * @module frontend/aptm/aptmDashboard
+ * @memberof Frontend.APTM
+ */
+
 let assignedIncidents = [];
 
 // -----------------------------
@@ -170,6 +177,13 @@ const getIncidentSymbolClass = (severity) => {
   return symbols[String(severity || "").toUpperCase()] || "blue";
 };
 
+/**
+ * Renders incidents assigned to the aid-provider team member.
+ * @function renderAssignedIncidents
+ * @memberof Frontend.APTM
+ * @param {Incident[]} incidents - Assigned incidents.
+ * @returns {void}
+ */
 function renderAssignedIncidents(incidents) {
   const activeList = document.getElementById("activeIncidentList");
   const pastList = document.getElementById("pastIncidentList");
@@ -275,6 +289,14 @@ function renderAssignedIncidents(incidents) {
   document.getElementById("pastFilter").dispatchEvent(new Event("change"));
 }
 
+/**
+ * Loads incidents assigned to the current team member.
+ * @async
+ * @function loadAssignedIncidents
+ * @memberof Frontend.APTM
+ * @returns {Promise<void>} Resolves after incidents are rendered.
+ * @throws {Error} If the API request fails.
+ */
 async function loadAssignedIncidents() {
   const response = await fetch("/api/incidents/assigned-to-me", {
     cache: "no-store",

@@ -1,3 +1,10 @@
+/**
+ * Administrator incident dashboard.
+ * @file adminDashboard.js
+ * @module frontend/admin/adminDashboard
+ * @memberof Frontend.Admin
+ */
+
 const incidents = [];
 
 const rangeInDays = {
@@ -144,6 +151,13 @@ const getMetadataDate = (incident) => {
   return activity?.occurredAt || getIncidentDate(incident);
 };
 
+/**
+ * Renders one incident row in the administrator dashboard.
+ * @function renderIncident
+ * @memberof Frontend.Admin
+ * @param {Incident} incident - Incident to render.
+ * @returns {HTMLElement} Rendered incident row.
+ */
 const renderIncident = (incident) => {
   const status = normalizeStatus(incident.status);
   const [symbolColor, symbol] = getIncidentSymbol(status);
@@ -288,6 +302,14 @@ document.addEventListener("click", (event) => {
 
 document.getElementById("logoutButton").addEventListener("click", window.logoutUser);
 
+/**
+ * Loads the administrator incident list from the backend.
+ * @async
+ * @function loadAdminIncidents
+ * @memberof Frontend.Admin
+ * @returns {Promise<void>} Resolves after the dashboard is updated.
+ * @throws {Error} If the API request fails.
+ */
 const loadAdminIncidents = async () => {
   try {
     const response = await fetch("/api/incidents/admin", {

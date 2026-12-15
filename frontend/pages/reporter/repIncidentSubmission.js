@@ -1,3 +1,10 @@
+/**
+ * Reporter incident submission, validation, and confirmation dialogs.
+ * @file repIncidentSubmission.js
+ * @module frontend/reporter/repIncidentSubmission
+ * @memberof Frontend.Reporter
+ */
+
 // -----------------------------
 // User menu
 // -----------------------------
@@ -209,6 +216,14 @@ const showSuccessMessage = () => {
 
 let pendingSubmission = null;
 
+/**
+ * Validates and submits a new incident report.
+ * @async
+ * @function submitIncident
+ * @memberof Frontend.Reporter
+ * @returns {Promise<void>} Resolves after the submission flow completes.
+ * @throws {Error} If the backend rejects the submission.
+ */
 const submitIncident = async () => {
   if (!pendingSubmission) return;
 

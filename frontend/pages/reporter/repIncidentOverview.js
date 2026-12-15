@@ -1,3 +1,10 @@
+/**
+ * Reporter incident detail, editing, notes, and cancellation behavior.
+ * @file repIncidentOverview.js
+ * @module frontend/reporter/repIncidentOverview
+ * @memberof Frontend.Reporter
+ */
+
 // -----------------------------
 // User menu
 // -----------------------------
@@ -187,6 +194,14 @@ const setIncidentLocation = (location) => {
     `&layer=mapnik&marker=${latitude},${longitude}`;
 };
 
+/**
+ * Loads and renders the reporter's incident detail page.
+ * @async
+ * @function loadIncident
+ * @memberof Frontend.Reporter
+ * @returns {Promise<void>} Resolves after incident data is rendered.
+ * @throws {Error} If the incident request fails.
+ */
 const loadIncident = async () => {
   if (!incidentReference) throw new Error("Incident reference is missing.");
 
@@ -336,6 +351,14 @@ document.getElementById("editDescriptionButton").addEventListener("click", () =>
   updateButtonVisibility();
 });
 
+/**
+ * Submits reporter changes to an incident.
+ * @async
+ * @function submitIncidentUpdate
+ * @memberof Frontend.Reporter
+ * @returns {Promise<void>} Resolves after the update completes.
+ * @throws {Error} If the backend rejects the update.
+ */
 const submitIncidentUpdate = async () => {
   const descriptionEditor = document.getElementById("descriptionEditor");
   const severityEditor = document.getElementById("severityEditor");
